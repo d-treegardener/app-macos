@@ -28,6 +28,18 @@ final class AppUpdatePlannerTests: XCTestCase {
         XCTAssertEqual(parsed?.isPrerelease, true)
     }
 
+    func testParseTagIgnoresBuildMetadata() {
+        let stable = AppUpdatePlanner.parseTag("1.6.18+local.2")
+        XCTAssertEqual(stable?.core.description, "1.6.18")
+        XCTAssertEqual(stable?.isPrerelease, false)
+        XCTAssertEqual(AppUpdatePlanner.parseTag("1.6.18-beta.2+local.1")?.isPrerelease, true)
+        // Same core: no update; newer core: update.
+        XCTAssertNil(AppUpdatePlanner.updateTarget(installed: "1.6.18+local.2",
+                                                   release: release(tag: "v1.6.18")))
+        XCTAssertEqual(AppUpdatePlanner.updateTarget(installed: "1.6.18+local.2",
+                                                     release: release(tag: "v1.6.19")), "1.6.19")
+    }
+
     func testParseTagInvalid() {
         XCTAssertNil(AppUpdatePlanner.parseTag("garbage"))
         XCTAssertNil(AppUpdatePlanner.parseTag("v1.2"))

@@ -50,6 +50,8 @@ public enum AppUpdatePlanner {
     /// "v1.4.2" / "1.20.0-beta.1" → 三段核心版本 + 是否带预发布后缀
     public static func parseTag(_ tag: String) -> (core: FirmwareVersion, isPrerelease: Bool)? {
         var s = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+        // SemVer build metadata ("1.6.18+local.2") does not affect precedence: drop it.
+        if let plus = s.firstIndex(of: "+") { s = String(s[..<plus]) }
         let isPrerelease = s.contains("-")
         if let dash = s.firstIndex(of: "-") { s = String(s[..<dash]) }
         guard let core = FirmwareVersion(s) else { return nil }
